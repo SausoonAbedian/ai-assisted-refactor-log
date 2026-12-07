@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Legacy
 {
@@ -22,7 +21,7 @@ namespace Legacy
         private const double WaiverPerHeavyItemDay = 2.0;
         private const double WaiverCap = 20;
 
-        private enum ItemKind { PowerTool = 1, Access = 2, Heavy = 3 }
+        private enum ItemKind { PowerTool, Access, Heavy }
 
         private sealed class CatalogItem
         {
@@ -157,6 +156,7 @@ namespace Legacy
                 if (sub >= 25)
                 {
                     sub -= 5;
+                    // A literal on purpose, like the bundle line: "-5.00" in every culture.
                     lines.Add("  Coupon FLAT5: -5.00");
                 }
                 else
@@ -297,6 +297,7 @@ namespace Legacy
             if (hasDrill && hasSander)
             {
                 rental -= DrillSanderBundleOff;
+                // A literal, not DrillSanderBundleOff.ToString("F2"): the original prints "-5.00" in every culture.
                 lines.Add("  Bundle drill+sander: -5.00");
             }
 
