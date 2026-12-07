@@ -37,6 +37,37 @@ namespace Legacy
             ["GEN"] = new CatalogItem(15.0, ItemKind.Heavy, 100),
         };
 
+        // Unrounded charge for one item over the rental. Heavy items: every day at the full rate. Others: each full
+        // week is charged as 5 days; power tools add 25% for each Saturday or Sunday in the period.
+        private static double ItemCharge(CatalogItem item, DateTime start, int days)
+        {
+            double rate = item.DailyRate;
+            if (item.Kind == ItemKind.Heavy)
+            {
+                return rate * days;
+            }
+            int chargedDays = days;
+            int weeks = days / 7;
+            if (weeks > 0)
+            {
+                chargedDays = days - weeks * 2;
+            }
+            int weekendDays = 0;
+            if (item.Kind == ItemKind.PowerTool)
+            {
+                for (int i = 0; i < days; i++)
+                {
+                    var d = start.Date.AddDays(i);
+                    if (d.DayOfWeek == DayOfWeek.Saturday || d.DayOfWeek == DayOfWeek.Sunday)
+                    {
+                        weekendDays++;
+                    }
+                }
+                if (weekendDays > chargedDays) weekendDays = chargedDays;
+            }
+            return rate * chargedDays + rate * 0.25 * weekendDays;
+        }
+
         public string Quote(string tier, string[] items, DateTime start, DateTime end, DateTime? returned,
             string coupon, int points, bool usePoints, DateTime memberSince, DateTime memberExpires)
         {
@@ -90,42 +121,15 @@ namespace Legacy
                     Warnings.Add("unknown item " + raw + " skipped");
                     continue;
                 }
-                double rate = item.DailyRate;
-                int kind = (int)item.Kind;
                 deposit += item.Deposit;
                 if (code == "DRL") hasDrill = true;
                 if (code == "SND") hasSander = true;
-                dailySum += rate;
+                dailySum += item.DailyRate;
 
-                double itemTotal = 0;
-                if (kind == 3)
+                double itemTotal = ItemCharge(item, start, days);
+                if (item.Kind == ItemKind.Heavy)
                 {
-                    itemTotal = rate * days;
-                    genRental += itemTotal;
-                }
-                else
-                {
-                    int chargedDays = days;
-                    int weeks = days / 7;
-                    if (weeks > 0)
-                    {
-                        chargedDays = days - weeks * 2;
-                    }
-                    // weekend surcharge for power tools, counted over the real calendar days
-                    int weekendDays = 0;
-                    if (kind == 1)
-                    {
-                        for (int i = 0; i < days; i++)
-                        {
-                            var d = start.Date.AddDays(i);
-                            if (d.DayOfWeek == DayOfWeek.Saturday || d.DayOfWeek == DayOfWeek.Sunday)
-                            {
-                                weekendDays++;
-                            }
-                        }
-                        if (weekendDays > chargedDays) weekendDays = chargedDays;
-                    }
-                    itemTotal = rate * chargedDays + rate * 0.25 * weekendDays;
+                    genRental += itemTotal; // before rounding, as in the original
                 }
                 itemTotal = Math.Round(itemTotal, 2);
                 rental += itemTotal;
