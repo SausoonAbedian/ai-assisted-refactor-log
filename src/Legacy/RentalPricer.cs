@@ -11,6 +11,12 @@ namespace Legacy
         public static int QuotesIssued = 0;
         public static List<string> Warnings = new List<string>();
 
+        private const int MaxRentalDays = 60;
+        private const double VatRate = 0.2;
+        private const double DrillSanderBundleOff = 5;
+        private const double LateRateMultiplier = 1.5;
+        private const double ProLateFeeCap = 60;
+
         private enum ItemKind { PowerTool = 1, Access = 2, Heavy = 3 }
 
         private sealed class CatalogItem
@@ -181,10 +187,10 @@ namespace Legacy
                 return 0;
             }
             int lateDays = (returned.Value.Date - end.Date).Days;
-            double late = lateDays * dailySum * 1.5;
-            if (t == Tier.Pro && late > 60)
+            double late = lateDays * dailySum * LateRateMultiplier;
+            if (t == Tier.Pro && late > ProLateFeeCap)
             {
-                late = 60;
+                late = ProLateFeeCap;
             }
             late = Math.Round(late, 2);
             lines.Add("  Late return " + lateDays + "d: " + late.ToString("F2"));
@@ -219,7 +225,7 @@ namespace Legacy
                 return "ERROR: bad dates";
             }
             int days = (end.Date - start.Date).Days + 1;
-            if (days > 60)
+            if (days > MaxRentalDays)
             {
                 return "ERROR: too long";
             }
@@ -267,7 +273,7 @@ namespace Legacy
 
             if (hasDrill && hasSander)
             {
-                rental -= 5;
+                rental -= DrillSanderBundleOff;
                 lines.Add("  Bundle drill+sander: -5.00");
             }
 
@@ -283,7 +289,7 @@ namespace Legacy
             double late = LateFee(t, end, returned, dailySum, lines);
 
             double net = sub + late;
-            double vat = Math.Round(net * 0.2, 2);
+            double vat = Math.Round(net * VatRate, 2);
             double total = net + vat;
 
             if (usePoints && points >= 100)
