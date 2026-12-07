@@ -1,0 +1,239 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Legacy
+{
+    // Prices a rental from the community tool library and returns the printed quote.
+    // Invented rules, written for this project. Deliberately tangled: this is the "before" state.
+    public class RentalPricer
+    {
+        public static int QuotesIssued = 0;
+        public static List<string> Warnings = new List<string>();
+
+        public string Quote(string tier, string[] items, DateTime start, DateTime end, DateTime? returned,
+            string coupon, int points, bool usePoints, DateTime memberSince, DateTime memberExpires)
+        {
+            Warnings.Clear();
+            if (items == null || items.Length == 0)
+            {
+                return "ERROR: no items";
+            }
+            if (end < start)
+            {
+                return "ERROR: bad dates";
+            }
+            int days = (end.Date - start.Date).Days + 1;
+            if (days > 60)
+            {
+                return "ERROR: too long";
+            }
+
+            string t = tier == null ? "basic" : tier.Trim().ToLower();
+            if (t != "basic" && t != "plus" && t != "pro")
+            {
+                Warnings.Add("unknown tier " + tier + ", using basic");
+                t = "basic";
+            }
+            if (memberExpires < DateTime.Now)
+            {
+                if (t != "basic")
+                {
+                    Warnings.Add("membership expired, using basic");
+                }
+                t = "basic";
+            }
+
+            QuotesIssued++;
+            var lines = new List<string>();
+            lines.Add("Quote #" + QuotesIssued);
+            lines.Add("Member tier: " + t);
+            lines.Add("Days: " + days);
+
+            double rental = 0;
+            double genRental = 0;
+            double dailySum = 0;
+            double deposit = 0;
+            bool hasDrill = false;
+            bool hasSander = false;
+            foreach (var raw in items)
+            {
+                string code = raw.Trim().ToUpper();
+                double rate = 0;
+                int kind = 0; // 1 = power tool, 2 = access, 3 = heavy
+                if (code == "DRL") { rate = 4.5; kind = 1; hasDrill = true; }
+                else if (code == "SAW") { rate = 6.0; kind = 1; }
+                else if (code == "SND") { rate = 5.25; kind = 1; hasSander = true; }
+                else if (code == "TIL") { rate = 9.0; kind = 1; deposit += 40; }
+                else if (code == "LDR") { rate = 3.0; kind = 2; }
+                else if (code == "GEN") { rate = 15.0; kind = 3; deposit += 100; }
+                else
+                {
+                    Warnings.Add("unknown item " + raw + " skipped");
+                    continue;
+                }
+                dailySum += rate;
+
+                double itemTotal = 0;
+                if (kind == 3)
+                {
+                    itemTotal = rate * days;
+                    genRental += itemTotal;
+                }
+                else
+                {
+                    int chargedDays = days;
+                    int weeks = days / 7;
+                    if (weeks > 0)
+                    {
+                        chargedDays = days - weeks * 2;
+                    }
+                    // weekend surcharge for power tools, counted over the real calendar days
+                    int weekendDays = 0;
+                    if (kind == 1)
+                    {
+                        for (int i = 0; i < days; i++)
+                        {
+                            var d = start.Date.AddDays(i);
+                            if (d.DayOfWeek == DayOfWeek.Saturday || d.DayOfWeek == DayOfWeek.Sunday)
+                            {
+                                weekendDays++;
+                            }
+                        }
+                        if (weekendDays > chargedDays) weekendDays = chargedDays;
+                    }
+                    itemTotal = rate * chargedDays + rate * 0.25 * weekendDays;
+                }
+                itemTotal = Math.Round(itemTotal, 2);
+                rental += itemTotal;
+                lines.Add("  " + code + " x" + days + "d: " + itemTotal.ToString("F2"));
+            }
+            if (dailySum == 0)
+            {
+                return "ERROR: no known items";
+            }
+
+            if (hasDrill && hasSander)
+            {
+                rental -= 5;
+                lines.Add("  Bundle drill+sander: -5.00");
+            }
+
+            double discount = 0;
+            if (t == "plus")
+            {
+                discount = rental * 0.10;
+            }
+            else if (t == "pro")
+            {
+                discount = (rental - genRental) * 0.15;
+            }
+            if (start.Year - memberSince.Year > 5)
+            {
+                discount += rental * 0.02;
+            }
+            discount = Math.Round(discount, 2);
+            if (discount > 0)
+            {
+                lines.Add("  Member discount: -" + discount.ToString("F2"));
+            }
+            double sub = rental - discount;
+
+            if (coupon != null && coupon.Trim() != "")
+            {
+                string c = coupon.Trim().ToUpper();
+                if (c == "SPRING10")
+                {
+                    if (start.Month >= 3 && start.Month <= 5)
+                    {
+                        double cd = Math.Round(sub * 0.10, 2);
+                        sub -= cd;
+                        lines.Add("  Coupon SPRING10: -" + cd.ToString("F2"));
+                    }
+                    else
+                    {
+                        Warnings.Add("SPRING10 only valid March to May");
+                    }
+                }
+                else if (c == "FLAT5")
+                {
+                    if (sub >= 25)
+                    {
+                        sub -= 5;
+                        lines.Add("  Coupon FLAT5: -5.00");
+                    }
+                    else
+                    {
+                        Warnings.Add("FLAT5 needs 25.00 or more");
+                    }
+                }
+                else if (c == "NEWBIE")
+                {
+                    if ((start - memberSince).TotalDays <= 30)
+                    {
+                        double cd = Math.Round(sub * 0.2, 2);
+                        sub -= cd;
+                        lines.Add("  Coupon NEWBIE: -" + cd.ToString("F2"));
+                    }
+                    else
+                    {
+                        Warnings.Add("NEWBIE only in the first 30 days");
+                    }
+                }
+                else
+                {
+                    Warnings.Add("unknown coupon " + coupon);
+                }
+            }
+
+            double late = 0;
+            if (returned.HasValue && returned.Value.Date > end.Date)
+            {
+                int lateDays = (returned.Value.Date - end.Date).Days;
+                late = lateDays * dailySum * 1.5;
+                if (t == "pro" && late > 60)
+                {
+                    late = 60;
+                }
+                late = Math.Round(late, 2);
+                lines.Add("  Late return " + lateDays + "d: " + late.ToString("F2"));
+            }
+
+            double net = sub + late;
+            double vat = Math.Round(net * 0.2, 2);
+            double total = net + vat;
+
+            int pointsUsed = 0;
+            if (usePoints && points >= 100)
+            {
+                int hundreds = points / 100;
+                double maxOff = total / 2;
+                if (hundreds > maxOff)
+                {
+                    hundreds = (int)maxOff;
+                }
+                pointsUsed = hundreds * 100;
+                total -= hundreds;
+                lines.Add("  Points used " + pointsUsed + ": -" + hundreds.ToString("F2"));
+            }
+
+            if (t == "pro")
+            {
+                deposit = deposit / 2;
+            }
+
+            int earned = (int)Math.Floor(total) * (t == "pro" ? 2 : 1);
+
+            lines.Add("Net: " + net.ToString("F2"));
+            lines.Add("VAT 20%: " + vat.ToString("F2"));
+            lines.Add("Total: " + Math.Round(total, 2).ToString("F2"));
+            lines.Add("Deposit (refundable): " + deposit.ToString("F2"));
+            lines.Add("Points earned: " + earned);
+            foreach (var w in Warnings)
+            {
+                lines.Add("Warning: " + w);
+            }
+            return string.Join("\n", lines);
+        }
+    }
+}
