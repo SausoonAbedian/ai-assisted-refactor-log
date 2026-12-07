@@ -11,6 +11,32 @@ namespace Legacy
         public static int QuotesIssued = 0;
         public static List<string> Warnings = new List<string>();
 
+        private enum ItemKind { PowerTool = 1, Access = 2, Heavy = 3 }
+
+        private sealed class CatalogItem
+        {
+            public CatalogItem(double dailyRate, ItemKind kind, double deposit)
+            {
+                DailyRate = dailyRate;
+                Kind = kind;
+                Deposit = deposit;
+            }
+
+            public double DailyRate { get; }
+            public ItemKind Kind { get; }
+            public double Deposit { get; }
+        }
+
+        private static readonly Dictionary<string, CatalogItem> Catalog = new Dictionary<string, CatalogItem>
+        {
+            ["DRL"] = new CatalogItem(4.5, ItemKind.PowerTool, 0),
+            ["SAW"] = new CatalogItem(6.0, ItemKind.PowerTool, 0),
+            ["SND"] = new CatalogItem(5.25, ItemKind.PowerTool, 0),
+            ["TIL"] = new CatalogItem(9.0, ItemKind.PowerTool, 40),
+            ["LDR"] = new CatalogItem(3.0, ItemKind.Access, 0),
+            ["GEN"] = new CatalogItem(15.0, ItemKind.Heavy, 100),
+        };
+
         public string Quote(string tier, string[] items, DateTime start, DateTime end, DateTime? returned,
             string coupon, int points, bool usePoints, DateTime memberSince, DateTime memberExpires)
         {
@@ -59,19 +85,16 @@ namespace Legacy
             foreach (var raw in items)
             {
                 string code = raw.Trim().ToUpper();
-                double rate = 0;
-                int kind = 0; // 1 = power tool, 2 = access, 3 = heavy
-                if (code == "DRL") { rate = 4.5; kind = 1; hasDrill = true; }
-                else if (code == "SAW") { rate = 6.0; kind = 1; }
-                else if (code == "SND") { rate = 5.25; kind = 1; hasSander = true; }
-                else if (code == "TIL") { rate = 9.0; kind = 1; deposit += 40; }
-                else if (code == "LDR") { rate = 3.0; kind = 2; }
-                else if (code == "GEN") { rate = 15.0; kind = 3; deposit += 100; }
-                else
+                if (!Catalog.TryGetValue(code, out var item))
                 {
                     Warnings.Add("unknown item " + raw + " skipped");
                     continue;
                 }
+                double rate = item.DailyRate;
+                int kind = (int)item.Kind;
+                deposit += item.Deposit;
+                if (code == "DRL") hasDrill = true;
+                if (code == "SND") hasSander = true;
                 dailySum += rate;
 
                 double itemTotal = 0;
