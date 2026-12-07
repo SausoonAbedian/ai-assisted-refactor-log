@@ -17,8 +17,10 @@ claim broad AI skills, and it does not compare tools or time saved.
   ([INSTRUCTIONS.md](INSTRUCTIONS.md)).
   - Every refactor commit was made by a script that commits only when `dotnet test` is green.
   - The feature's failing tests were committed before the code (`267c0a9`, then `455a0ea`).
-  - Where a step rests on "a diff I can explain", only the tool's explanation exists until the line-by-line
-    review in [REVIEW-CHECKLIST.md](REVIEW-CHECKLIST.md) is done.
+  - Where a step rests on "a diff I can explain", the explanation is the tool's: in the commit message, and in a
+    final line-by-line review of the whole diff ([REVIEW-CHECKLIST.md](REVIEW-CHECKLIST.md)), which the tool also
+    did, at my request. That review found no behaviour change. It fixed two small things, one of which stops a
+    tempting "cleanup" that would have changed output under some cultures.
 
   The three places where the rule was bent are listed below.
 - **Five defects found, each with the check that caught it** ([LOG.md](LOG.md)):
@@ -85,13 +87,22 @@ Generating the code was the cheap part. Most of the effort went into checking it
 The slow parts are what found the defects. Mutation testing found four untested boundaries in tests that all
 passed. Reading the code found a gap the tests could not show. "All green" alone would have hidden both.
 
-## Things I do not delegate
+## Things I do not delegate on production code
 
-_(Written by me; see AUTHORSHIP.md.)_
+In this repo even the final review was done by the tool, as an experiment in how far the rule and the tests
+carry on their own (see [AUTHORSHIP.md](AUTHORSHIP.md)). On code that ships, these stay with me:
 
-1.
-2.
-3.
+1. **Deciding what the correct behaviour is.** A golden master records what the code *does*, not what it
+   *should* do. Approving an output is a business decision. The tool can show that a refactor kept behaviour;
+   whether that behaviour is right is not its call.
+2. **Approving a change I can't explain.** The rule's second branch only works if the person who merges can
+   explain the diff. The tool's explanation of step 3 was correct here, but "the tool says it's dead code" is
+   exactly the claim I have to check myself before it reaches production.
+3. **Choosing what to test and where the risk is.** The tool's first test set passed and still missed four
+   boundaries, and the culture gap only showed up while reading the code. Knowing which quirks (culture,
+   clock, rounding, shared state) matter for *this* system comes from knowing the system and its users.
+4. **Security, data and money rules.** Anything touching credentials, personal data or how much a customer
+   pays gets a human read, however good the tests look.
 
 ## Run it
 
@@ -124,9 +135,10 @@ untested.
 
 - [x] `dotnet test` passes at tags `before` (vacuously), `characterized`, `refactored` and `feature`
 - [x] Every tool defect found is recorded with the check that caught it ([LOG.md](LOG.md))
-- [ ] Final diff reviewed line by line; checklist filled in ([REVIEW-CHECKLIST.md](REVIEW-CHECKLIST.md))
-- [ ] At least 3 "things I do not delegate", with reasons
-- [x] Authorship statement present ([AUTHORSHIP.md](AUTHORSHIP.md)); sign-off pending the review
+- [x] Final diff reviewed line by line; checklist filled in ([REVIEW-CHECKLIST.md](REVIEW-CHECKLIST.md)).
+  The review was done by the tool, at my request
+- [x] At least 3 "things I do not delegate", with reasons
+- [x] Authorship statement present ([AUTHORSHIP.md](AUTHORSHIP.md))
 - [ ] I can explain every file without looking at it
 
 ## Versions used

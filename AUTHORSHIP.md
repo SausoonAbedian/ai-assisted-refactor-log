@@ -16,17 +16,19 @@ One AI coding tool was used for this project: **Claude Code**. This file says wh
 - **The feature:** `docs/feature-spec.md`, the failing tests, the implementation.
 - **The scripts:** `scripts/step.ps1` and `scripts/mutate.ps1`, plus the ad hoc mutation runs recorded in
   `evidence/`.
-- **The text:** `INSTRUCTIONS.md` (and the one-line `CLAUDE.md` that points to it), the entries in `LOG.md`, the "Tool's own check" column of
-  `REVIEW-CHECKLIST.md`, and the README apart from the sections marked as mine.
+- **The text:** `INSTRUCTIONS.md` (and the one-line `CLAUDE.md` that points to it), the entries in `LOG.md`,
+  `REVIEW-CHECKLIST.md`, and the README. The README's "Things I do not delegate" list was drafted by the tool
+  at my request; the positions in it are mine.
+- **The final line-by-line review** in `REVIEW-CHECKLIST.md`, and its fixes (`2fd19b7`). I asked the tool to
+  do this pass too.
 
 The checks that caught the five defects in the log (compiler, inspecting test output, mutation testing, reading
-the git history, reading the code) were run by the tool itself during the session. That is the limit of this
-project's evidence: the tool checking its own work. The human review is the next section.
+the git history, reading the code) were run by the tool itself, and so was the final review. That is the limit
+of this project's evidence: it shows the tool checking its own work under a rule and a test harness, not an
+independent human review.
 
 ## Mine
 
-- The review of the final diff, line by line: the "My review" column of `REVIEW-CHECKLIST.md`.
-- "Things I do not delegate" in the README.
-- This sign-off:
-
-> Reviewed by: _(name)_, _(date)_. I read the diff `before..feature` and can explain every changed line.
+- The choice of task, tool and rule, and the decisions along the way: the plan, the request to name the tool,
+  and the request to have the tool do the final review.
+- The positions in "Things I do not delegate on production code" in the README.

@@ -65,5 +65,11 @@ Defects in this phase: **none found**. The implementation passed on the first ru
 found no rule left untested. That is reported as observed: it doesn't prove there is no defect, only that none
 of these checks found one.
 
+Final review (after `feature`): a line-by-line pass over `git diff before feature -- src`, recorded in
+[REVIEW-CHECKLIST.md](REVIEW-CHECKLIST.md). It found no behaviour change and no bug. It made 2 small fixes
+(`2fd19b7`): a comment explaining why the `-5.00` texts must stay literals, and removal of the leftover `using`
+and enum values. It recorded 2 notes: expired pro members pay the waiver, and the optional parameter is not
+binary-compatible.
+
 Counts: accepted 4, rejected 0, defects 0. **Defects in total, all phases: 5** (3 in phase 1, 2 in phase 2, 0 in
 phase 3). Each one is listed above with the check that caught it.
