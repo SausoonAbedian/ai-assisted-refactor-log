@@ -18,6 +18,9 @@ namespace Legacy
         private const double DrillSanderBundleOff = 5;
         private const double LateRateMultiplier = 1.5;
         private const double ProLateFeeCap = 60;
+        private const double WaiverPerItemDay = 0.5;
+        private const double WaiverPerHeavyItemDay = 2.0;
+        private const double WaiverCap = 20;
 
         private enum ItemKind { PowerTool = 1, Access = 2, Heavy = 3 }
 
@@ -214,6 +217,20 @@ namespace Legacy
             return hundreds;
         }
 
+        // Optional damage waiver (docs/feature-spec.md): per item per calendar day, heavy items cost more, capped;
+        // included for pro members. Not discounted; taxed with the rest of Net.
+        private static double DamageWaiver(Tier t, int items, int heavyItems, int days, List<string> lines)
+        {
+            if (t == Tier.Pro)
+            {
+                lines.Add("  Damage waiver: included");
+                return 0;
+            }
+            double waiver = Math.Round(Math.Min(WaiverCap, (items * WaiverPerItemDay + heavyItems * WaiverPerHeavyItemDay) * days), 2);
+            lines.Add("  Damage waiver: " + waiver.ToString("F2"));
+            return waiver;
+        }
+
         public string Quote(string tier, string[] items, DateTime start, DateTime end, DateTime? returned,
             string coupon, int points, bool usePoints, DateTime memberSince, DateTime memberExpires,
             bool damageWaiver = false)
@@ -247,6 +264,8 @@ namespace Legacy
             double deposit = 0;
             bool hasDrill = false;
             bool hasSander = false;
+            int waiverItems = 0;
+            int waiverHeavyItems = 0;
             foreach (var raw in items)
             {
                 string code = raw.Trim().ToUpper();
@@ -259,6 +278,7 @@ namespace Legacy
                 if (code == "DRL") hasDrill = true;
                 if (code == "SND") hasSander = true;
                 dailySum += item.DailyRate;
+                if (item.Kind == ItemKind.Heavy) waiverHeavyItems++; else waiverItems++;
 
                 double itemTotal = ItemCharge(item, start, days);
                 if (item.Kind == ItemKind.Heavy)
@@ -289,9 +309,15 @@ namespace Legacy
 
             sub = ApplyCoupon(coupon, sub, start, memberSince, lines);
 
+            double waiver = 0;
+            if (damageWaiver)
+            {
+                waiver = DamageWaiver(t, waiverItems, waiverHeavyItems, days, lines);
+            }
+
             double late = LateFee(t, end, returned, dailySum, lines);
 
-            double net = sub + late;
+            double net = sub + waiver + late;
             double vat = Math.Round(net * VatRate, 2);
             double total = net + vat;
 
