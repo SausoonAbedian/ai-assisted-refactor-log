@@ -1,0 +1,8 @@
+﻿Mutation check of the damage waiver at tag feature, 2026-12-07 12:54 local. One change at a time to src/Legacy/RentalPricer.cs, dotnet test after each, file restored afterwards. 'killed' = at least one test failed.
+
+cap 20 -> 25             killed (1 failing)
+item rate 0.5 -> 0.6     killed (5 failing)
+heavy rate 2 -> 2.5      killed (1 failing)
+waiver not taxed         killed (2 failing)
+pro charged too          killed (1 failing)
+unknown items charged    killed (1 failing)

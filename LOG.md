@@ -52,7 +52,18 @@ by reading the git history, one test gap caught by reading the code). Defects so
 
 ## Phase 3: feature
 
+Spec: [docs/feature-spec.md](docs/feature-spec.md) (optional damage waiver).
+
 | # | What the tool proposed | Outcome | How it was caught or why rejected |
 |---|---|---|---|
+| 3.1 | Spec with three worked examples | accepted | The second example was recomputed by hand (45 + 18 + 7.50 = 70.50, VAT 14.10, total 84.60) and became a test |
+| 3.2 | 8 tests before the code (`267c0a9`), red on purpose: 7 of 8 failed | accepted, rule bent twice | (a) The test commit also adds the `damageWaiver` parameter as an ignored stub, so the tests compile and fail at runtime instead of not building. (b) The 8th test ("no waiver line without the waiver") passes before and after: it guards existing quotes, and nothing can make it fail first |
+| 3.3 | Implementation (`455a0ea`): count known items and heavy items in the item loop; `DamageWaiver` adds the line and returns the amount; `net = sub + waiver + late` | accepted | All 54 tests green on the first run |
+| 3.4 | Mutation check of the new code (6 mutants: cap, both rates, VAT on the waiver, pro included, unknown items) | accepted | All 6 killed: `evidence/mutation-feature.txt` |
 
-Counts:
+Defects in this phase: **none found**. The implementation passed on the first run, and the mutation check
+found no rule left untested. That is reported as observed: it doesn't prove there is no defect, only that none
+of these checks found one.
+
+Counts: accepted 4, rejected 0, defects 0. **Defects in total, all phases: 5** (3 in phase 1, 2 in phase 2, 0 in
+phase 3). Each one is listed above with the check that caught it.
