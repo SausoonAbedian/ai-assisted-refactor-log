@@ -70,6 +70,32 @@ public class QuirkTests
     }
 
     [Fact]
+    public void Codes_and_tiers_are_case_mapped_with_the_current_culture()
+    {
+        // Added during the refactor: the golden master runs under the invariant culture, so it can't see this.
+        // Turkish maps "i" to dotted "İ" and "I" to dotless "ı", so "til" and "BASIC" stop matching.
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
+            var text = Quote("BASIC", new[] { "til", "SAW" }, Scenario.Active);
+
+            Assert.Contains("Warning: unknown tier BASIC, using basic", text);
+            Assert.Contains("Warning: unknown item til skipped", text);
+            Assert.Contains("SAW x1d", text);
+
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            text = Quote("BASIC", new[] { "til", "SAW" }, Scenario.Active);
+            Assert.DoesNotContain("Warning", text);
+            Assert.Contains("TIL x1d", text);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    [Fact]
     public void Membership_expiry_is_checked_against_the_real_clock_not_the_rental_dates()
     {
         // The rental is in April 2026 either way; only the expiry relative to DateTime.Now matters.
