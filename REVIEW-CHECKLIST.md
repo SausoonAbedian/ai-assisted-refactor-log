@@ -10,7 +10,7 @@ it in.
 
 | # | Check | Tool's own check | My review (initials, date, notes) |
 |---|---|---|---|
-| 1 | **Behaviour unchanged by the refactor** (outside the feature) | 38 golden-master scenarios and 8 quirk tests green after each of 9 steps; mutation check at `characterized` (14 of 15 killed, survivor proven dead) | |
+| 1 | **Behaviour unchanged by the refactor** (outside the feature) | 38 golden-master scenarios and the quirk tests (7, then 8 once the culture test was added) green after each of 9 steps; mutation check at `characterized` (14 of 15 killed, survivor proven dead) | |
 | 2 | **Floating-point order unchanged:** every arithmetic expression moved verbatim, no regrouping | Checked per step in LOG 2.2 and 2.7 (`genRental` adds before rounding) | |
 | 3 | **Culture-sensitive calls kept:** `ToLower()`/`ToUpper()` and `ToString("F2")` not switched to invariant | Pinned by `Codes_and_tiers_are_case_mapped_with_the_current_culture` and `Amounts_are_formatted_with_the_current_culture` | |
 | 4 | **Static state kept:** `QuotesIssued` and `Warnings` public, same increments and clearing | `QuirkTests` counter and warning tests | |

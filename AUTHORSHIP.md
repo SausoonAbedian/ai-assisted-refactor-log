@@ -16,7 +16,7 @@ One AI coding tool was used for this project: **Claude Code**. This file says wh
 - **The feature:** `docs/feature-spec.md`, the failing tests, the implementation.
 - **The scripts:** `scripts/step.ps1` and `scripts/mutate.ps1`, plus the ad hoc mutation runs recorded in
   `evidence/`.
-- **The text:** `INSTRUCTIONS.md`, the entries in `LOG.md`, the "Tool's own check" column of
+- **The text:** `INSTRUCTIONS.md` (and the one-line `CLAUDE.md` that points to it), the entries in `LOG.md`, the "Tool's own check" column of
   `REVIEW-CHECKLIST.md`, and the README apart from the sections marked as mine.
 
 The checks that caught the five defects in the log (compiler, inspecting test output, mutation testing, reading

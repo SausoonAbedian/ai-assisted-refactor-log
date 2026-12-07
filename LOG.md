@@ -42,8 +42,8 @@ Each step was one commit made by `scripts/step.ps1`, which commits only when `do
 | 2.8 | `Tier` enum instead of tier strings, with `TierName` for printing | accepted | Tests green. Review: the parse still lowercases with the current culture, and "basic" is the only name that gives no warning, as before |
 | 2.9 | Name the remaining magic numbers (`VatRate`, `ProLateFeeCap`, ...) | accepted | Tests green; each constant holds the same double value |
 
-Silent behaviour changes and invented APIs: **none detected** in the refactor steps. All nine steps kept
-46 of 46 tests green. No API was used that does not exist; the compiler would have caught one, and it never
+Silent behaviour changes and invented APIs: **none detected** in the refactor steps. Every step was committed
+green: steps 1-3 with 45 of 45 tests, steps 4-9 with 46 of 46 (after the culture test in 2.5). No API was used that does not exist; the compiler would have caught one, and it never
 complained in this phase. The real risk found was the one in 2.5: a behaviour change the tests could *not* have
 seen.
 

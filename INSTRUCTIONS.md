@@ -1,6 +1,7 @@
 # Instructions for the AI coding tool (Claude Code)
 
-These go to the tool at the start of every session in this repo.
+The rules the tool worked under in this repo. Written at the start of the project (tag `before`) and followed from
+then on. Claude Code loads `CLAUDE.md` automatically, and that file points here.
 
 ## The rule
 

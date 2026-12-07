@@ -12,10 +12,15 @@ claim broad AI skills, and it does not compare tools or time saved.
 
 ## What this proves
 
-- **The rule held, with its bends written down.** The rule: *"No generated change is merged without a test that
-  failed first, or a diff I can explain."* ([INSTRUCTIONS.md](INSTRUCTIONS.md)). Every refactor commit was made
-  by a script that commits only when `dotnet test` is green. The feature's failing tests were committed before
-  the code (`267c0a9`, then `455a0ea`). The three places where the rule was bent are listed below.
+- **The test half of the rule held at every step; the other half waits for my review.** The rule: *"No generated
+  change is merged without a test that failed first, or a diff I can explain."*
+  ([INSTRUCTIONS.md](INSTRUCTIONS.md)).
+  - Every refactor commit was made by a script that commits only when `dotnet test` is green.
+  - The feature's failing tests were committed before the code (`267c0a9`, then `455a0ea`).
+  - Where a step rests on "a diff I can explain", only the tool's explanation exists until the line-by-line
+    review in [REVIEW-CHECKLIST.md](REVIEW-CHECKLIST.md) is done.
+
+  The three places where the rule was bent are listed below.
 - **Five defects found, each with the check that caught it** ([LOG.md](LOG.md)):
 
   | # | Defect | Caught by |
@@ -41,7 +46,7 @@ Four tags mark the phases:
 |---|---|---|
 | `before` | 239-line tangled `RentalPricer`, empty test project, instructions, log template | passes **vacuously**: the test project has no tests. This is not a coverage claim |
 | `characterized` | golden master over 38 scenarios plus quirk tests; class unchanged | 45 passed |
-| `refactored` | 9 refactor steps, plus 2 culture tests added on the way | 46 passed |
+| `refactored` | 9 refactor steps, plus 1 culture test added on the way (extended once) | 46 passed |
 | `feature` | optional damage waiver ([docs/feature-spec.md](docs/feature-spec.md)) | 54 passed |
 
 - **Characterization:** the golden master compares each scenario's printed quote with
@@ -62,7 +67,8 @@ Four tags mark the phases:
 ## Where the rule was bent
 
 1. **The dead weekend-cap line was removed on an explained diff, not a test** (`1cd174c`). No test can see the
-   change: it was the surviving mutant. The proof in the commit message carries the step.
+   change: it was the surviving mutant. The tool's proof is in the commit message. My own check of it is item 9
+   of the review checklist.
 2. **The feature's failing-test commit also changes production code.** It adds the `damageWaiver` parameter as
    an ignored stub, so the tests compile and fail at runtime rather than not building.
 3. **One feature test could not fail first.** "No waiver line without the waiver" guards the existing
