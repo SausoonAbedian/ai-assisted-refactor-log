@@ -1,0 +1,19 @@
+Quote #N
+Member tier: pro
+Days: 14
+  DRL x14d: 49.50
+  SND x14d: 57.75
+  GEN x14d: 210.00
+  TIL x14d: 99.00
+  LDR x14d: 30.00
+  SAW x14d: 66.00
+  Bundle drill+sander: -5.00
+  Member discount: -54.73
+  Coupon SPRING10: -45.25
+  Late return 3d: 60.00
+  Points used 900: -9.00
+Net: 467.27
+VAT 20%: 93.45
+Total: 551.72
+Deposit (refundable): 70.00
+Points earned: 1102

@@ -1,0 +1,11 @@
+Quote #N
+Member tier: basic
+Days: 2
+  SAW x2d: 12.00
+  LDR x2d: 6.00
+  Late return 3d: 40.50
+Net: 58.50
+VAT 20%: 11.70
+Total: 70.20
+Deposit (refundable): 0.00
+Points earned: 70

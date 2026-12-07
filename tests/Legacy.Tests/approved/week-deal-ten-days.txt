@@ -1,0 +1,11 @@
+Quote #N
+Member tier: basic
+Days: 10
+  SND x10d: 44.62
+  LDR x10d: 24.00
+  GEN x10d: 150.00
+Net: 218.62
+VAT 20%: 43.72
+Total: 262.34
+Deposit (refundable): 100.00
+Points earned: 262

@@ -1,0 +1,11 @@
+Quote #N
+Member tier: pro
+Days: 4
+  GEN x4d: 60.00
+  SAW x4d: 24.00
+  Member discount: -3.60
+Net: 80.40
+VAT 20%: 16.08
+Total: 96.48
+Deposit (refundable): 50.00
+Points earned: 192

@@ -1,0 +1,11 @@
+Quote #N
+Member tier: basic
+Days: 1
+  SAW x1d: 6.00
+Net: 6.00
+VAT 20%: 1.20
+Total: 7.20
+Deposit (refundable): 0.00
+Points earned: 7
+Warning: unknown tier gold, using basic
+Warning: unknown item XYZ skipped

@@ -1,0 +1,12 @@
+Quote #N
+Member tier: pro
+Days: 2
+  GEN x2d: 30.00
+  TIL x2d: 18.00
+  Member discount: -2.70
+  Late return 5d: 60.00
+Net: 105.30
+VAT 20%: 21.06
+Total: 126.36
+Deposit (refundable): 70.00
+Points earned: 252

@@ -1,0 +1,11 @@
+Quote #N
+Member tier: plus
+Days: 3
+  LDR x3d: 9.00
+  DRL x3d: 13.50
+  Member discount: -2.25
+Net: 20.25
+VAT 20%: 4.05
+Total: 24.30
+Deposit (refundable): 0.00
+Points earned: 24

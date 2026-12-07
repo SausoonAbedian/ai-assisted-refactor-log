@@ -1,0 +1,20 @@
+﻿Mutation check at tag characterized, 2026-12-07 12:48 local (scripts/mutate.ps1). One change at a time; 'killed' = at least one test failed.
+
+weekend 0.25 -> 0.3                    killed (5 failing)
+week deal 2 free days -> 1             killed (4 failing)
+weekend cap removed                    SURVIVED
+too long 60 -> 59                      killed (1 failing)
+loyalty > 5 -> >= 5                    killed (1 failing)
+FLAT5 >= 25 -> > 25                    killed (1 failing)
+NEWBIE 30 -> 31 days                   killed (1 failing)
+late cap 60 -> 70                      killed (1 failing)
+pro deposit not halved                 killed (4 failing)
+points cap half -> full                killed (1 failing)
+pro earns x3                           killed (6 failing)
+bundle 5 -> 4                          killed (3 failing)
+away-from-zero rounding on items       killed (2 failing)
+SPRING10 months 3-5 -> 3-6             killed (1 failing)
+expired check uses start date          killed (1 failing)
+restored: yes
+
+The one survivor is an equivalent mutant: with d days and w = d / 7 weeks, weekend days (at most 2w + 2) never exceed charged days (d - 2w) when d >= 7w, so the cap line can never change the result. It is dead code; no test can catch its removal.

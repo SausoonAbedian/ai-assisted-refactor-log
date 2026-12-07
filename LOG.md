@@ -10,8 +10,21 @@ why rejected**.
 
 | # | What the tool proposed | Outcome | How it was caught or why rejected |
 |---|---|---|---|
+| 1.1 | Golden master: 32 scenarios, each printed quote compared with `approved/<name>.txt`; a mismatch writes `<name>.received.txt` | accepted | Received files were checked against the rules before approval. Worked examples: saw Fri to Mon = 6×4 + 6×0.25×2 = 27.00; sander 10 days = 5.25×8 + 2.625 = 44.625, printed 44.62 (banker's rounding); pro discount skips the generator, (84 − 60)×0.15 = 3.60; pro late fee 5×24×1.5 = 180, capped at 60 |
+| 1.2 | Mask the `Quote #N` line in the golden master, because the number comes from a static counter and depends on test order | accepted | The counter is pinned separately in `QuirkTests` (increments, printed value, which errors count) |
+| 1.3 | Run the golden master under the invariant culture, and pin the culture dependence in a separate test (`de-DE` prints `5,40`) | accepted | Without it, the approved files would only pass on machines with a dot as decimal separator |
+| 1.4 | Put both test classes in one xUnit collection, so tests touching the static `Warnings` list never run in parallel | accepted, not verified | A precaution: no failure was seen without it, because it was never run without it |
+| 1.5 | Pin the hidden `DateTime.Now` expiry check with expiry dates of tomorrow and yesterday | accepted | Mutation "expired check uses start date" is caught by it |
+| 1.6 | First build of the test project | **defect** | **Compiler:** `Fact`, `Theory` and `Collection` not found. The csproj was copied from another project without the `<Using Include="Xunit" />` global using. Fixed in the csproj |
+| 1.7 | First golden master run: all 32 failed, as expected with nothing approved | **defect** | **Checking the output, not the red count:** 0 received files had been written. The `approved` folder did not exist, so writing the received file threw, and every test failed for the wrong reason. Fixed with `Directory.CreateDirectory` |
+| 1.8 | The 32 scenarios as "the characterization" | **defect (weak tests)** | **Mutation testing** (15 one-line mutants): 5 survived. Four were real gaps: loyalty at exactly 5 years, FLAT5 at exactly 25.00, NEWBIE at day 31, pro late fee between 60 and 70. No scenario sat on those boundaries. 6 boundary scenarios added; then 14 of 15 were killed |
+| 1.9 | The fifth survivor ("weekend cap removed") | accepted as equivalent mutant | Proof in `evidence/mutation-characterized.txt`: the cap can never change the result, so the line is dead code. Noted for the refactor |
 
-Counts:
+Plan check (one constant mutated): VAT `0.2` to `0.21` made 28 of 39 tests fail, and all passed again after the revert.
+
+Counts: 38 scenario files approved (32 + 6 boundary), 7 quirk test cases, 45 tests in total. Accepted 6, rejected 0,
+defects 3 (two in the test harness, caught by the compiler and by checking output; one weak test set, caught
+by mutation testing). Nothing was rejected outright: each defect was fixed in place.
 
 ## Phase 2: refactor
 

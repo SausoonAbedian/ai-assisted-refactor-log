@@ -1,0 +1,9 @@
+Quote #N
+Member tier: basic
+Days: 60
+  DRL x60d: 217.12
+Net: 217.12
+VAT 20%: 43.42
+Total: 260.54
+Deposit (refundable): 0.00
+Points earned: 260

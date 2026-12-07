@@ -1,0 +1,14 @@
+Quote #N
+Member tier: basic
+Days: 1
+  DRL x1d: 4.50
+  SND x1d: 5.25
+  SND x1d: 5.25
+  GEN x1d: 15.00
+  Bundle drill+sander: -5.00
+  Coupon FLAT5: -5.00
+Net: 20.00
+VAT 20%: 4.00
+Total: 24.00
+Deposit (refundable): 100.00
+Points earned: 24

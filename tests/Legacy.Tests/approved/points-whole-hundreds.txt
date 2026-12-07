@@ -1,0 +1,10 @@
+Quote #N
+Member tier: basic
+Days: 3
+  GEN x3d: 45.00
+  Points used 400: -4.00
+Net: 45.00
+VAT 20%: 9.00
+Total: 50.00
+Deposit (refundable): 100.00
+Points earned: 50

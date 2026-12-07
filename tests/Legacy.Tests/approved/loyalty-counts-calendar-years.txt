@@ -1,0 +1,10 @@
+Quote #N
+Member tier: basic
+Days: 1
+  SAW x1d: 6.00
+  Member discount: -0.12
+Net: 5.88
+VAT 20%: 1.18
+Total: 7.06
+Deposit (refundable): 0.00
+Points earned: 7

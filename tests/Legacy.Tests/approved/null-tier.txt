@@ -1,0 +1,9 @@
+Quote #N
+Member tier: basic
+Days: 1
+  LDR x1d: 3.00
+Net: 3.00
+VAT 20%: 0.60
+Total: 3.60
+Deposit (refundable): 0.00
+Points earned: 3
