@@ -67,6 +67,27 @@ namespace Legacy
             return rate * chargedDays + rate * 0.25 * weekendDays;
         }
 
+        // "basic", "plus" or "pro". Unknown tiers and expired memberships fall back to basic, with a warning.
+        // ToLower() uses the current culture on purpose: that is the original behaviour (see QuirkTests).
+        private static string ResolveTier(string tier, DateTime memberExpires)
+        {
+            string t = tier == null ? "basic" : tier.Trim().ToLower();
+            if (t != "basic" && t != "plus" && t != "pro")
+            {
+                Warnings.Add("unknown tier " + tier + ", using basic");
+                t = "basic";
+            }
+            if (memberExpires < DateTime.Now)
+            {
+                if (t != "basic")
+                {
+                    Warnings.Add("membership expired, using basic");
+                }
+                t = "basic";
+            }
+            return t;
+        }
+
         public string Quote(string tier, string[] items, DateTime start, DateTime end, DateTime? returned,
             string coupon, int points, bool usePoints, DateTime memberSince, DateTime memberExpires)
         {
@@ -85,20 +106,7 @@ namespace Legacy
                 return "ERROR: too long";
             }
 
-            string t = tier == null ? "basic" : tier.Trim().ToLower();
-            if (t != "basic" && t != "plus" && t != "pro")
-            {
-                Warnings.Add("unknown tier " + tier + ", using basic");
-                t = "basic";
-            }
-            if (memberExpires < DateTime.Now)
-            {
-                if (t != "basic")
-                {
-                    Warnings.Add("membership expired, using basic");
-                }
-                t = "basic";
-            }
+            string t = ResolveTier(tier, memberExpires);
 
             QuotesIssued++;
             var lines = new List<string>();
