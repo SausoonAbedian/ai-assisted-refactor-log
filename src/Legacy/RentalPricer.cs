@@ -108,6 +108,60 @@ namespace Legacy
             return Math.Round(discount, 2);
         }
 
+        // At most one coupon. Returns the subtotal after it; adds a quote line when it applies, a warning when not.
+        // ToUpper() uses the current culture, as in the original.
+        private static double ApplyCoupon(string coupon, double sub, DateTime start, DateTime memberSince, List<string> lines)
+        {
+            if (coupon == null || coupon.Trim() == "")
+            {
+                return sub;
+            }
+            string c = coupon.Trim().ToUpper();
+            if (c == "SPRING10")
+            {
+                if (start.Month >= 3 && start.Month <= 5)
+                {
+                    double cd = Math.Round(sub * 0.10, 2);
+                    sub -= cd;
+                    lines.Add("  Coupon SPRING10: -" + cd.ToString("F2"));
+                }
+                else
+                {
+                    Warnings.Add("SPRING10 only valid March to May");
+                }
+            }
+            else if (c == "FLAT5")
+            {
+                if (sub >= 25)
+                {
+                    sub -= 5;
+                    lines.Add("  Coupon FLAT5: -5.00");
+                }
+                else
+                {
+                    Warnings.Add("FLAT5 needs 25.00 or more");
+                }
+            }
+            else if (c == "NEWBIE")
+            {
+                if ((start - memberSince).TotalDays <= 30)
+                {
+                    double cd = Math.Round(sub * 0.2, 2);
+                    sub -= cd;
+                    lines.Add("  Coupon NEWBIE: -" + cd.ToString("F2"));
+                }
+                else
+                {
+                    Warnings.Add("NEWBIE only in the first 30 days");
+                }
+            }
+            else
+            {
+                Warnings.Add("unknown coupon " + coupon);
+            }
+            return sub;
+        }
+
         public string Quote(string tier, string[] items, DateTime start, DateTime end, DateTime? returned,
             string coupon, int points, bool usePoints, DateTime memberSince, DateTime memberExpires)
         {
@@ -180,52 +234,7 @@ namespace Legacy
             }
             double sub = rental - discount;
 
-            if (coupon != null && coupon.Trim() != "")
-            {
-                string c = coupon.Trim().ToUpper();
-                if (c == "SPRING10")
-                {
-                    if (start.Month >= 3 && start.Month <= 5)
-                    {
-                        double cd = Math.Round(sub * 0.10, 2);
-                        sub -= cd;
-                        lines.Add("  Coupon SPRING10: -" + cd.ToString("F2"));
-                    }
-                    else
-                    {
-                        Warnings.Add("SPRING10 only valid March to May");
-                    }
-                }
-                else if (c == "FLAT5")
-                {
-                    if (sub >= 25)
-                    {
-                        sub -= 5;
-                        lines.Add("  Coupon FLAT5: -5.00");
-                    }
-                    else
-                    {
-                        Warnings.Add("FLAT5 needs 25.00 or more");
-                    }
-                }
-                else if (c == "NEWBIE")
-                {
-                    if ((start - memberSince).TotalDays <= 30)
-                    {
-                        double cd = Math.Round(sub * 0.2, 2);
-                        sub -= cd;
-                        lines.Add("  Coupon NEWBIE: -" + cd.ToString("F2"));
-                    }
-                    else
-                    {
-                        Warnings.Add("NEWBIE only in the first 30 days");
-                    }
-                }
-                else
-                {
-                    Warnings.Add("unknown coupon " + coupon);
-                }
-            }
+            sub = ApplyCoupon(coupon, sub, start, memberSince, lines);
 
             double late = 0;
             if (returned.HasValue && returned.Value.Date > end.Date)
