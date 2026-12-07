@@ -5,7 +5,9 @@ using System.Linq;
 namespace Legacy
 {
     // Prices a rental from the community tool library and returns the printed quote.
-    // Invented rules, written for this project. Deliberately tangled: this is the "before" state.
+    // Invented rules, written for this project. Refactored from the tangled version at tag `before`, with the same
+    // behaviour, quirks included: banker's rounding, culture-dependent case mapping and number formatting, the static
+    // counter and warning list, calendar-year loyalty, and the expiry check against DateTime.Now.
     public class RentalPricer
     {
         public static int QuotesIssued = 0;

@@ -28,12 +28,27 @@ by mutation testing). Nothing was rejected outright: each defect was fixed in pl
 
 ## Phase 2: refactor
 
+Each step was one commit made by `scripts/step.ps1`, which commits only when `dotnet test` is green.
+
 | # | What the tool proposed | Outcome | How it was caught or why rejected |
 |---|---|---|---|
+| 2.1 | Item catalog lookup instead of the if-chain over codes | accepted | Tests green |
+| 2.2 | Extract `ItemCharge` | accepted | Tests green. Review point: the original adds the generator amount to `genRental` *before* rounding and to `rental` after it. Kept that way. For the generator (15 × whole days) the two can't differ, but no test would show it if they did |
+| 2.3 | Remove the weekend cap line | accepted on an explained diff | The tests can't check this step: removing the line was the surviving mutant in phase 1. Proof in the commit message (`1cd174c`). This is the one place where the rule's "a diff I can explain" branch carries the step instead of a test |
+| 2.4 | Commit step 3 | **defect (process)** | **Reading `git log` and `git show`:** a wrong command (message passed twice) made the step script refuse to run. The `--amend` that followed renamed the *previous* commit to "Refactor 3", without the change and without a test run. Fixed before anything was published: step 2's message restored, step 3 committed through the script |
+| 2.5 | Golden master as a safety net for case mapping | **defect (gap in phase 1 tests)** | **Reading the code while extracting `ResolveTier`:** `ToLower()`/`ToUpper()` use the current culture, and the golden master runs under the invariant culture. So a refactor to `ToUpperInvariant()` would have passed every test while changing behaviour under Turkish (`"til"` becomes an unknown item, `"BASIC"` an unknown tier, `"spring10"` an unknown coupon). Pinned in `QuirkTests` first (`f66eefc`, `f6c6251`). Checked by making that exact change: only the new test failed |
+| 2.6 | Extract `ResolveTier` | accepted | Tests green |
+| 2.7 | Extract `MemberDiscount`, `ApplyCoupon`, `LateFee`, `RedeemPoints` (three commits) | accepted | Tests green. Expressions moved verbatim, so floating-point evaluation order is unchanged |
+| 2.8 | `Tier` enum instead of tier strings, with `TierName` for printing | accepted | Tests green. Review: the parse still lowercases with the current culture, and "basic" is the only name that gives no warning, as before |
+| 2.9 | Name the remaining magic numbers (`VatRate`, `ProLateFeeCap`, ...) | accepted | Tests green; each constant holds the same double value |
 
-Silent behaviour changes and invented APIs:
+Silent behaviour changes and invented APIs: **none detected** in the refactor steps. All nine steps kept
+46 of 46 tests green. No API was used that does not exist; the compiler would have caught one, and it never
+complained in this phase. The real risk found was the one in 2.5: a behaviour change the tests could *not* have
+seen.
 
-Counts:
+Counts: 9 refactor steps plus 2 test additions, all accepted; rejected 0; defects 2 (one process slip caught
+by reading the git history, one test gap caught by reading the code). Defects so far in total: 5.
 
 ## Phase 3: feature
 
