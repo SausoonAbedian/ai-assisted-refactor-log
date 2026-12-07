@@ -63,7 +63,6 @@ namespace Legacy
                         weekendDays++;
                     }
                 }
-                if (weekendDays > chargedDays) weekendDays = chargedDays;
             }
             return rate * chargedDays + rate * 0.25 * weekendDays;
         }
