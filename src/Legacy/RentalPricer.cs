@@ -67,37 +67,48 @@ namespace Legacy
             return rate * chargedDays + rate * 0.25 * weekendDays;
         }
 
-        // "basic", "plus" or "pro". Unknown tiers and expired memberships fall back to basic, with a warning.
+        private enum Tier { Basic, Plus, Pro }
+
+        // Printed name of a tier, as in the quote ("Member tier: pro").
+        private static string TierName(Tier tier) => tier == Tier.Pro ? "pro" : tier == Tier.Plus ? "plus" : "basic";
+
+        // Unknown tiers and expired memberships fall back to basic, with a warning.
         // ToLower() uses the current culture on purpose: that is the original behaviour (see QuirkTests).
-        private static string ResolveTier(string tier, DateTime memberExpires)
+        private static Tier ResolveTier(string tier, DateTime memberExpires)
         {
-            string t = tier == null ? "basic" : tier.Trim().ToLower();
-            if (t != "basic" && t != "plus" && t != "pro")
+            string name = tier == null ? "basic" : tier.Trim().ToLower();
+            Tier t;
+            if (name == "pro") t = Tier.Pro;
+            else if (name == "plus") t = Tier.Plus;
+            else
             {
-                Warnings.Add("unknown tier " + tier + ", using basic");
-                t = "basic";
+                if (name != "basic")
+                {
+                    Warnings.Add("unknown tier " + tier + ", using basic");
+                }
+                t = Tier.Basic;
             }
             if (memberExpires < DateTime.Now)
             {
-                if (t != "basic")
+                if (t != Tier.Basic)
                 {
                     Warnings.Add("membership expired, using basic");
                 }
-                t = "basic";
+                t = Tier.Basic;
             }
             return t;
         }
 
         // Plus: 10% of the rental. Pro: 15% of the rental without heavy items. Plus 2% of the rental when the
         // calendar years between joining and the start differ by more than 5 (calendar years, not elapsed years).
-        private static double MemberDiscount(string t, double rental, double genRental, DateTime start, DateTime memberSince)
+        private static double MemberDiscount(Tier t, double rental, double genRental, DateTime start, DateTime memberSince)
         {
             double discount = 0;
-            if (t == "plus")
+            if (t == Tier.Plus)
             {
                 discount = rental * 0.10;
             }
-            else if (t == "pro")
+            else if (t == Tier.Pro)
             {
                 discount = (rental - genRental) * 0.15;
             }
@@ -163,7 +174,7 @@ namespace Legacy
         }
 
         // 1.5 times the daily rates of all known items for each day after the end date; pro members pay at most 60.
-        private static double LateFee(string t, DateTime end, DateTime? returned, double dailySum, List<string> lines)
+        private static double LateFee(Tier t, DateTime end, DateTime? returned, double dailySum, List<string> lines)
         {
             if (!returned.HasValue || returned.Value.Date <= end.Date)
             {
@@ -171,7 +182,7 @@ namespace Legacy
             }
             int lateDays = (returned.Value.Date - end.Date).Days;
             double late = lateDays * dailySum * 1.5;
-            if (t == "pro" && late > 60)
+            if (t == Tier.Pro && late > 60)
             {
                 late = 60;
             }
@@ -213,12 +224,12 @@ namespace Legacy
                 return "ERROR: too long";
             }
 
-            string t = ResolveTier(tier, memberExpires);
+            Tier t = ResolveTier(tier, memberExpires);
 
             QuotesIssued++;
             var lines = new List<string>();
             lines.Add("Quote #" + QuotesIssued);
-            lines.Add("Member tier: " + t);
+            lines.Add("Member tier: " + TierName(t));
             lines.Add("Days: " + days);
 
             double rental = 0;
@@ -280,12 +291,12 @@ namespace Legacy
                 total -= RedeemPoints(points, total, lines);
             }
 
-            if (t == "pro")
+            if (t == Tier.Pro)
             {
                 deposit = deposit / 2;
             }
 
-            int earned = (int)Math.Floor(total) * (t == "pro" ? 2 : 1);
+            int earned = (int)Math.Floor(total) * (t == Tier.Pro ? 2 : 1);
 
             lines.Add("Net: " + net.ToString("F2"));
             lines.Add("VAT 20%: " + vat.ToString("F2"));
