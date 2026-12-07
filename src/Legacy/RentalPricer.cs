@@ -215,7 +215,8 @@ namespace Legacy
         }
 
         public string Quote(string tier, string[] items, DateTime start, DateTime end, DateTime? returned,
-            string coupon, int points, bool usePoints, DateTime memberSince, DateTime memberExpires)
+            string coupon, int points, bool usePoints, DateTime memberSince, DateTime memberExpires,
+            bool damageWaiver = false)
         {
             Warnings.Clear();
             if (items == null || items.Length == 0)
