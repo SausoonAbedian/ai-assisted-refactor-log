@@ -78,16 +78,18 @@ public class QuirkTests
         try
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
-            var text = Quote("BASIC", new[] { "til", "SAW" }, Scenario.Active);
+            var text = Quote("BASIC", new[] { "til", "SAW" }, Scenario.Active, coupon: "spring10");
 
             Assert.Contains("Warning: unknown tier BASIC, using basic", text);
             Assert.Contains("Warning: unknown item til skipped", text);
+            Assert.Contains("Warning: unknown coupon spring10", text);
             Assert.Contains("SAW x1d", text);
 
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-            text = Quote("BASIC", new[] { "til", "SAW" }, Scenario.Active);
+            text = Quote("BASIC", new[] { "til", "SAW" }, Scenario.Active, coupon: "spring10");
             Assert.DoesNotContain("Warning", text);
             Assert.Contains("TIL x1d", text);
+            Assert.Contains("Coupon SPRING10", text);
         }
         finally
         {
