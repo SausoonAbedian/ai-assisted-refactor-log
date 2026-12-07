@@ -88,6 +88,26 @@ namespace Legacy
             return t;
         }
 
+        // Plus: 10% of the rental. Pro: 15% of the rental without heavy items. Plus 2% of the rental when the
+        // calendar years between joining and the start differ by more than 5 (calendar years, not elapsed years).
+        private static double MemberDiscount(string t, double rental, double genRental, DateTime start, DateTime memberSince)
+        {
+            double discount = 0;
+            if (t == "plus")
+            {
+                discount = rental * 0.10;
+            }
+            else if (t == "pro")
+            {
+                discount = (rental - genRental) * 0.15;
+            }
+            if (start.Year - memberSince.Year > 5)
+            {
+                discount += rental * 0.02;
+            }
+            return Math.Round(discount, 2);
+        }
+
         public string Quote(string tier, string[] items, DateTime start, DateTime end, DateTime? returned,
             string coupon, int points, bool usePoints, DateTime memberSince, DateTime memberExpires)
         {
@@ -153,20 +173,7 @@ namespace Legacy
                 lines.Add("  Bundle drill+sander: -5.00");
             }
 
-            double discount = 0;
-            if (t == "plus")
-            {
-                discount = rental * 0.10;
-            }
-            else if (t == "pro")
-            {
-                discount = (rental - genRental) * 0.15;
-            }
-            if (start.Year - memberSince.Year > 5)
-            {
-                discount += rental * 0.02;
-            }
-            discount = Math.Round(discount, 2);
+            double discount = MemberDiscount(t, rental, genRental, start, memberSince);
             if (discount > 0)
             {
                 lines.Add("  Member discount: -" + discount.ToString("F2"));
