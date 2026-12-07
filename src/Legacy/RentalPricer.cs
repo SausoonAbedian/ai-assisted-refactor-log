@@ -162,6 +162,39 @@ namespace Legacy
             return sub;
         }
 
+        // 1.5 times the daily rates of all known items for each day after the end date; pro members pay at most 60.
+        private static double LateFee(string t, DateTime end, DateTime? returned, double dailySum, List<string> lines)
+        {
+            if (!returned.HasValue || returned.Value.Date <= end.Date)
+            {
+                return 0;
+            }
+            int lateDays = (returned.Value.Date - end.Date).Days;
+            double late = lateDays * dailySum * 1.5;
+            if (t == "pro" && late > 60)
+            {
+                late = 60;
+            }
+            late = Math.Round(late, 2);
+            lines.Add("  Late return " + lateDays + "d: " + late.ToString("F2"));
+            return late;
+        }
+
+        // Each whole 100 points takes 1.00 off, up to half the total (rounded down to whole units). Returns the
+        // amount taken off.
+        private static int RedeemPoints(int points, double total, List<string> lines)
+        {
+            int hundreds = points / 100;
+            double maxOff = total / 2;
+            if (hundreds > maxOff)
+            {
+                hundreds = (int)maxOff;
+            }
+            int pointsUsed = hundreds * 100;
+            lines.Add("  Points used " + pointsUsed + ": -" + hundreds.ToString("F2"));
+            return hundreds;
+        }
+
         public string Quote(string tier, string[] items, DateTime start, DateTime end, DateTime? returned,
             string coupon, int points, bool usePoints, DateTime memberSince, DateTime memberExpires)
         {
@@ -236,35 +269,15 @@ namespace Legacy
 
             sub = ApplyCoupon(coupon, sub, start, memberSince, lines);
 
-            double late = 0;
-            if (returned.HasValue && returned.Value.Date > end.Date)
-            {
-                int lateDays = (returned.Value.Date - end.Date).Days;
-                late = lateDays * dailySum * 1.5;
-                if (t == "pro" && late > 60)
-                {
-                    late = 60;
-                }
-                late = Math.Round(late, 2);
-                lines.Add("  Late return " + lateDays + "d: " + late.ToString("F2"));
-            }
+            double late = LateFee(t, end, returned, dailySum, lines);
 
             double net = sub + late;
             double vat = Math.Round(net * 0.2, 2);
             double total = net + vat;
 
-            int pointsUsed = 0;
             if (usePoints && points >= 100)
             {
-                int hundreds = points / 100;
-                double maxOff = total / 2;
-                if (hundreds > maxOff)
-                {
-                    hundreds = (int)maxOff;
-                }
-                pointsUsed = hundreds * 100;
-                total -= hundreds;
-                lines.Add("  Points used " + pointsUsed + ": -" + hundreds.ToString("F2"));
+                total -= RedeemPoints(points, total, lines);
             }
 
             if (t == "pro")
